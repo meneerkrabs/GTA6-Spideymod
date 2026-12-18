@@ -1,4 +1,4 @@
-# WebSwing for GTA VI on PS5
+# GTA6-Spideymod: web swing for GTA VI on PS5
 
 Web-swinging for GTA VI (PPSA38500) as a module for the [OpenLeonida](https://github.com/meneerkrabs/OpenLeonida) menu.
 One switch on a new `Self Menu` page 240, "Web swing", adds a rope you can swing on, release and re-throw.
