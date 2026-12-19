@@ -48,6 +48,8 @@ class Swing(unittest.TestCase):
         self.l.webswing_tick.restype = None
         self.l.web_test_attached.restype = C.c_int
         self.l.web_test_z.restype = C.c_float
+        self.l.web_test_speed.restype = C.c_float
+        self.l.web_test_vz.restype = C.c_float
         self.ws = C.c_int32.in_dll(self.l, 'g_selfWebSwing'); self.op = C.c_int32.in_dll(self.l, 'g_open')
         self.ui = C.c_int32.in_dll(self.l, 'g_ui_active'); self.pad = C.c_uint32.in_dll(self.l, 'g_padButtons')
         self.cl = C.c_int.in_dll(self.l, 'calls')
@@ -85,8 +87,16 @@ class Swing(unittest.TestCase):
         self.tick(0); self.assertGreater(self.last_pos()[2], z_after)  # boost lifts
     def test_cooldown_blocks_immediate_reattach(self):
         self.ws.value = 1; self.tick(0); self.tick(0x0200); self.tick(0)
-        self.tick(0x0200); self.assertFalse(self.l.web_test_attached())
-        self.tick(0, 15); self.tick(0x0200, 3); self.assertTrue(self.l.web_test_attached())
+        self.tick(0x0200); self.assertFalse(self.l.web_test_attached())   # cooldown 30 ticks
+        self.tick(0, 15); self.tick(0x0200, 3); self.assertFalse(self.l.web_test_attached())
+        self.tick(0, 22); self.tick(0x0200, 3); self.assertTrue(self.l.web_test_attached())
+    def test_tap_threshold(self):
+        self.ws.value = 1; self.tick(0); self.tick(0x0200); self.tick(0x0200, 8)
+        self.tick(0)                                                      # held > 0.3 s: no boost
+        self.assertFalse(self.l.web_test_attached()); self.assertLess(self.l.web_test_vz(), 10.0)
+    def test_horizontal_speed_cap(self):
+        self.ws.value = 1; self.tick(0); self.tick(0x0200); self.tick(0x0200 | 0x0020, 150)
+        self.assertLessEqual(self.l.web_test_speed(), 21.01)
     def test_menu_open_ignores_input(self):
         self.ws.value = 1; self.op.value = 1; self.tick(0x0200, 3)
         self.assertFalse(self.l.web_test_attached())
